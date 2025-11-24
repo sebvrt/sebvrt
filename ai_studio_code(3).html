@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sébastien Vouret | Photographe Professionnel</title>
+    <!-- Polices d'écriture -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <!-- Icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- CONFIGURATION GLOBALE --- */
+        :root {
+            --bg-color: #121212; /* Gris mat (pas de noir pur) */
+            --text-color: #f0f0f0;
+            --accent-color: #888888;
+            --cursor-size: 30px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 { font-family: 'Syne', sans-serif; text-transform: uppercase; }
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+
+        /* --- CURSEUR PERSONNALISÉ --- */
+        .cursor {
+            width: var(--cursor-size); height: var(--cursor-size);
+            border: 1px solid #fff; border-radius: 50%;
+            position: fixed; pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            mix-blend-mode: difference;
+        }
+        .cursor.hovered { width: 80px; height: 80px; background-color: #fff; border-color: transparent; }
+
+        /* --- NAVIGATION (Position Absolue = Reste en haut) --- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 2rem 4rem;
+            position: absolute; /* Ne suit pas le scroll */
+            top: 0; left: 0; width: 100%;
+            z-index: 100;
+        }
+        .logo { font-family: 'Syne'; font-weight: 800; font-size: 1.2rem; cursor: pointer; letter-spacing: 1px; }
+        .back-btn { 
+            display: none; 
+            font-weight: 700; letter-spacing: 1px; cursor: pointer; 
+            border: 1px solid #fff; padding: 10px 20px; border-radius: 50px; 
+            background: rgba(0,0,0,0.5);
+        }
+        .back-btn:hover { background: #fff; color: #000; }
+
+        /* --- GESTION DES PAGES --- */
+        .page-section { display: none; padding-top: 150px; animation: fadeIn 0.6s ease-out; }
+        .page-section.active { display: block; }
+
+        /* --- HEADER ACCUEIL --- */
+        header {
+            height: 60vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+        }
+        h1 { font-size: 6vw; line-height: 1.1; margin-bottom: 1rem; letter-spacing: -2px; }
+        .subtitle { font-size: 1.5rem; color: var(--accent-color); font-weight: 300; letter-spacing: 2px; text-transform: uppercase; }
+
+        /* --- GALERIE ACCUEIL --- */
+        .home-gallery { padding: 0 4rem; margin-bottom: 4rem; }
+        
+        .home-item {
+            margin-bottom: 12vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        /* Alternance Gauche / Droite */
+        .home-item:nth-child(even) { justify-content: flex-end; }
+        .home-item:nth-child(odd) { justify-content: flex-start; }
+
+        /* --- SECTION À PROPOS --- */
+        .about-section {
+            background: #1a1a1a;
+            padding: 6rem 4rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        .about-content { max-width: 800px; }
+        .about-content h2 { font-size: 2.5rem; margin-bottom: 2rem; color: #fff; }
+        .about-content p { font-size: 1.1rem; color: #ccc; margin-bottom: 1.5rem; text-align: justify; }
+
+        /* --- GRILLES (Sous-pages) --- */
+        .grid-gallery {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+            padding: 0 4rem 4rem 4rem;
+        }
+        .sub-header { text-align: center; margin-bottom: 4rem; }
+        .sub-header h2 { font-size: 4rem; margin-bottom: 1rem; }
+
+        /* --- IMAGES (Affichage corrigé) --- */
+        .image-wrapper {
+            position: relative; overflow: hidden; cursor: pointer;
+            background: #222;
+        }
+        .home-item .image-wrapper { width: 50vw; height: 60vh; }
+        .grid-gallery .image-wrapper { width: 100%; height: 500px; }
+
+        .image-wrapper img {
+            width: 100%; height: 100%; object-fit: cover;
+            display: block;
+            /* PAR DÉFAUT : COULEUR */
+            filter: grayscale(0%) contrast(1);
+            transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1), filter 0.5s ease;
+            transform: scale(1.01);
+        }
+
+        /* AU SURVOL : NOIR & BLANC + CONTRASTE */
+        .image-wrapper:hover img {
+            transform: scale(1);
+            filter: grayscale(100%) contrast(1.2) brightness(1.1);
+        }
+
+        .caption {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); z-index: 2;
+            text-align: center; pointer-events: none; opacity: 0;
+            transition: opacity 0.4s ease;
+            width: 100%;
+        }
+        .image-wrapper:hover .caption { opacity: 1; }
+        .caption h3 { font-size: 3rem; color: #fff; text-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .caption p { font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; margin-top: 10px; }
+
+        /* --- SECTION CONTACT --- */
+        .contact-section {
+            padding: 6rem 4rem;
+            border-top: 1px solid #333;
+            display: flex;
+            justify-content: center;
+        }
+
+        .contact-card {
+            display: flex;
+            align-items: center;
+            gap: 5rem;
+            max-width: 1000px;
+            width: 100%;
+            background: #181818;
+            padding: 3rem;
+            border-radius: 2px;
+        }
+
+        .contact-photo {
+            width: 250px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 50%;
+            filter: grayscale(100%);
+            transition: 0.5s;
+        }
+        .contact-photo:hover { filter: grayscale(0%); }
+
+        .contact-info h2 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .contact-info h4 { font-size: 1rem; color: var(--accent-color); margin-bottom: 2rem; font-weight: 400; letter-spacing: 2px; }
+        
+        .contact-item {
+            font-size: 1.3rem; margin-bottom: 1.2rem; display: flex; align-items: center;
+            font-family: 'Syne'; font-weight: 700; color: #fff;
+        }
+        .contact-item:hover { color: #888; }
+        .contact-item i { margin-right: 20px; font-size: 1rem; color: var(--accent-color); }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 900px) {
+            nav { padding: 2rem; }
+            .logo { font-size: 1rem; }
+            h1 { font-size: 10vw; }
+            .home-gallery { padding: 0 1.5rem; }
+            .home-item .image-wrapper { width: 100%; height: 50vh; }
+            .grid-gallery { grid-template-columns: 1fr; padding: 0 1.5rem 4rem 1.5rem; }
+            .contact-card { flex-direction: column; text-align: center; padding: 2rem; }
+            .contact-item { justify-content: center; font-size: 1.1rem; }
+            * { cursor: auto; } .cursor { display: none; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- Curseur -->
+    <div class="cursor"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo hover-trigger" onclick="goHome()">SV.</div>
+        <div class="back-btn hover-trigger" id="backBtn" onclick="goHome()">RETOUR ACCUEIL</div>
+    </nav>
+
+    <!-- ================= PAGE D'ACCUEIL ================= -->
+    <div id="home" class="page-section active">
+        
+        <header>
+            <h1>Sébastien Vouret</h1>
+            <p class="subtitle">Photographe Professionnel</p>
+        </header>
+
+        <section class="home-gallery">
+            
+            <!-- 1. URBAIN -->
+            <div class="home-item">
+                <div class="image-wrapper hover-trigger" onclick="openPage('urbain')">
+                    <img src="https://images.unsplash.com/photo-1449824913929-2b3a3e3dbafc?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Urbain">
+                    <div class="caption">
+                        <h3>URBAIN</h3>
+                        <p>Voir la galerie</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. VOYAGES (Image couverture mise à jour) -->
+            <div class="home-item">
+                <div class="image-wrapper hover-trigger" onclick="openPage('voyages')">
+                    <img src="https://i.imgur.com/LtPW9J3.jpg" alt="Voyages">
+                    <div class="caption">
+                        <h3>VOYAGES</h3>
+                        <p>Voir la galerie</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. PORTRAIT -->
+            <div class="home-item">
+                <div class="image-wrapper hover-trigger" onclick="openPage('portrait')">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Portrait">
+                    <div class="caption">
+                        <h3>PORTRAIT</h3>
+                        <p>Voir la galerie</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. ÉVÈNEMENTS -->
+            <div class="home-item">
+                <div class="image-wrapper hover-trigger" onclick="openPage('events')">
+                    <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Events">
+                    <div class="caption">
+                        <h3>ÉVÈNEMENTS</h3>
+                        <p>Voir la galerie</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SECTION À PROPOS -->
+        <section class="about-section">
+            <div class="about-content">
+                <h2>À PROPOS</h2>
+                <p>J’ai débuté mon parcours de photographe par la photographie de rue, un terrain d’exploration spontané et vivant. Rapidement attiré par d’autres horizons, je me suis tourné vers le portrait. En réalisant des séances pour des particuliers, j’ai appris à saisir l’essence des gens et des moments de vie qui comptent, tout en affinant mon regard et ma direction artistique.</p>
+                <p>Mon évolution m’a ensuite conduit tout naturellement vers la photographie de plateau sur des tournages. Là, j’ai eu le privilège d’immortaliser l’énergie, les émotions et les instants décisifs d’une production, en passant de l’autre côté de l’objectif dans un environnement aussi intense que passionnant.</p>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/e/e4/Signature_sample.svg" style="height: 40px; filter: invert(1); opacity: 0.5; margin-top: 20px;" alt="Signature">
+            </div>
+        </section>
+
+        <!-- SECTION CONTACT -->
+        <section class="contact-section" id="contact">
+            <div class="contact-card">
+                <!-- IMPORTANT : Place ta photo dans le dossier et nomme-la "portrait.jpg" -->
+                <!-- Pour l'instant, c'est une image placeholder -->
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Sébastien Vouret" class="contact-photo hover-trigger">
+                
+                <div class="contact-info">
+                    <h2>Sébastien Vouret</h2>
+                    <h4>PHOTOGRAPHE PROFESSIONNEL</h4>
+                    
+                    <a href="tel:0601463553" class="contact-item hover-trigger">
+                        <i class="fas fa-phone"></i> 06 01 46 35 53
+                    </a>
+                    <a href="mailto:seb.vouret@yahoo.com" class="contact-item hover-trigger">
+                        <i class="fas fa-envelope"></i> seb.vouret@yahoo.com
+                    </a>
+                    <div class="contact-item hover-trigger" style="margin-top: 1rem; font-size: 1rem; color: #666; font-weight: 400;">
+                        <i class="fas fa-map-marker-alt"></i> Disponible pour déplacements
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================= LES SOUS-PAGES ================= -->
+
+    <!-- PAGE 1 : URBAIN -->
+    <div id="urbain" class="page-section">
+        <div class="sub-header">
+            <h2>URBAIN</h2>
+            <p style="color:#888;">Architecture & Lumières</p>
+        </div>
+        <div class="grid-gallery">
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800" alt="U1"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=800" alt="U2"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800" alt="U3"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1444723121867-2291d1d5b6e1?w=800" alt="U4"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1460472178825-e5240623afd5?w=800" alt="U5"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1496568816309-51d7c20e3b21?w=800" alt="U6"></div>
+        </div>
+    </div>
+
+    <!-- PAGE 2 : VOYAGES -->
+    <div id="voyages" class="page-section">
+        <div class="sub-header">
+            <h2>VOYAGES</h2>
+            <p style="color:#888;">Ailleurs</p>
+        </div>
+        <div class="grid-gallery">
+            <!-- TON IMAGE IMGUR ICI (En première position) -->
+            <div class="image-wrapper hover-trigger"><img src="https://i.imgur.com/LtPW9J3.jpg" alt="Mon Voyage"></div>
+            
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800" alt="V2"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=800" alt="V3"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800" alt="V4"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800" alt="V5"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800" alt="V6"></div>
+        </div>
+    </div>
+
+    <!-- PAGE 3 : PORTRAIT -->
+    <div id="portrait" class="page-section">
+        <div class="sub-header">
+            <h2>PORTRAIT</h2>
+            <p style="color:#888;">Humain</p>
+        </div>
+        <div class="grid-gallery">
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800" alt="P1"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800" alt="P2"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800" alt="P3"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800" alt="P4"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1504257432389-52343af06ae3?w=800" alt="P5"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1509305717900-84f40e786d82?w=800" alt="P6"></div>
+        </div>
+    </div>
+
+    <!-- PAGE 4 : ÉVÈNEMENTS -->
+    <div id="events" class="page-section">
+        <div class="sub-header">
+            <h2>ÉVÈNEMENTS</h2>
+            <p style="color:#888;">Instants de vie</p>
+        </div>
+        <div class="grid-gallery">
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800" alt="E1"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800" alt="E2"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800" alt="E3"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800" alt="E4"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1533174072545-e8d4aa97edf9?w=800" alt="E5"></div>
+            <div class="image-wrapper hover-trigger"><img src="https://images.unsplash.com/photo-1514525253440-b393452e8d26?w=800" alt="E6"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIQUE DE NAVIGATION ---
+        const homeSection = document.getElementById('home');
+        const backBtn = document.getElementById('backBtn');
+        const pages = document.querySelectorAll('.page-section');
+
+        // Fonction ouvrir une galerie
+        function openPage(pageId) {
+            // Cacher toutes les pages
+            pages.forEach(page => page.classList.remove('active'));
+            // Afficher la page demandée
+            document.getElementById(pageId).classList.add('active');
+            // Remonter en haut
+            window.scrollTo(0, 0);
+            // Afficher le bouton Retour
+            backBtn.style.display = 'block';
+        }
+
+        // Fonction retour accueil
+        function goHome() {
+            pages.forEach(page => page.classList.remove('active'));
+            homeSection.classList.add('active');
+            window.scrollTo(0, 0);
+            backBtn.style.display = 'none';
+        }
+
+        // --- GESTION DU CURSEUR ---
+        const cursor = document.querySelector('.cursor');
+        
+        // Le curseur suit la souris
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Effet grossissant au survol des liens/images
+        document.body.addEventListener('mouseover', (e) => {
+            if (e.target.closest('.hover-trigger')) {
+                cursor.classList.add('hovered');
+            } else {
+                cursor.classList.remove('hovered');
+            }
+        });
+    </script>
+</body>
+</html>
